@@ -77,10 +77,16 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'juntagrico.middleware.RequirePasswordChangeMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'impersonate.middleware.ImpersonateMiddleware',
-    'django.contrib.sites.middleware.CurrentSiteMiddleware'
+    'django.contrib.sites.middleware.CurrentSiteMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',  # must stay last
 ]
+
+# Only send cookies over HTTPS
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
@@ -143,6 +149,12 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
     },
+    # Juntagrico's generated files (depot lists). On hosting infrastructure V3 the
+    # container is read-only, except for /code/internal_files/.
+    "internal": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": BASE_DIR / "internal_files"},
+    },
 }
 
 # django.contrib.sites Settings
@@ -159,11 +171,28 @@ AUTHENTICATION_BACKENDS = (
 
 LOGIN_REDIRECT_URL = "/"
 
+# Enforce strong passwords for admins/staff ("Admins" and "Mitarbeiter") only.
+# Affected users must set a new password on their next login if theirs does not
+# meet the criteria (see RequirePasswordChangeMiddleware above).
+AUTH_PASSWORD_VALIDATORS = [{
+    'NAME': 'juntagrico.password_validation.StaffOnlyPasswordValidator',
+    'OPTIONS': {
+        'validators': defaults.password_validators,
+    }
+}]
+
 
 # impersonate Settings
 
+# Only members of the group "impersonators" may impersonate (superusers too must
+# be in that group), and only accounts without any permissions, groups or
+# coordinator roles can be impersonated.
+allow_impersonate = defaults.allow_group('impersonators')
+
 IMPERSONATE = {
     'REDIRECT_URL': '/my/profile',
+    'CUSTOM_ALLOW': 'stadtrandacker.settings.allow_impersonate',
+    'CUSTOM_USER_QUERYSET': 'juntagrico.defaults.unprivileged_only',
 }
 
 
@@ -185,7 +214,7 @@ WHITELIST_EMAILS = []
 def whitelist_email_from_env(var_env_name):
     email = os.environ.get(var_env_name)
     if email:
-        WHITELIST_EMAILS.append(email.replace('@gmail.com', '(\+\S+)?@gmail.com'))
+        WHITELIST_EMAILS.append(email.replace('@gmail.com', r'(\+\S+)?@gmail.com'))
 
 
 if DEBUG is True:
