@@ -15,7 +15,7 @@ SECRET_KEY = os.environ.get('JUNTAGRICO_SECRET_KEY')
 
 DEBUG = os.environ.get("JUNTAGRICO_DEBUG", 'False')=='True'
 
-ALLOWED_HOSTS = ['stadtrandacker.juntagrico.science', 'localhost','mein.stadtrandacker.ch']
+ALLOWED_HOSTS = ['stadtrandacker.juntagrico.science', 'localhost', 'abo.stadtrandacker.ch']
 
 ADMINS = (
     ('Admin', os.environ.get('JUNTAGRICO_ADMIN_EMAIL')),
@@ -222,16 +222,16 @@ if DEBUG is True:
         if key.startswith("JUNTAGRICO_EMAIL_WHITELISTED"):
             whitelist_email_from_env(key)
 
-ORGANISATION_NAME = "Stadtrandacker gGmbH"
-ORGANISATION_LONG_NAME = "Stadtrandacker gGmbH"
+ORGANISATION_NAME = "Stadtrandacker"
+ORGANISATION_LONG_NAME = "Stadtrandacker"
 ORGANISATION_ADDRESS = {"name":"Stadtrandacker gGmbH", 
             "street" : "Hagenbuchrain",
             "number" : "100",
             "zip" : "8047",
             "city" : "Zürich",
             "extra" : ""}
-ORGANISATION_BANK_CONNECTION = {"PC" : "-",
-            "IBAN" : "-",
+ORGANISATION_BANK_CONNECTION = {"PC" : "85-115074-8",
+            "IBAN" : "CH19 0900 0000 8511 5074 8",
             "BIC" : "-",
             "NAME" : "-",
             "ESR" : ""}
@@ -239,7 +239,7 @@ ENABLE_SHARES = False
 SHARE_PRICE = "0"
 
 CONTACTS = {
-    "general": "info@stadtrandacker.ch"
+    "general": "kontakt@stadtrandacker.ch"
 }
 ORGANISATION_WEBSITE = {
     'name': "Stadtrandacker",
